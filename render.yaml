@@ -1,0 +1,30 @@
+databases:
+  - name: plateforme-db
+    databaseName: plateforme
+    user: plateforme
+    plan: free
+
+services:
+  - type: web
+    name: plateforme-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: plateforme-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: URL_PUBLIQUE
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_EXPEDITEUR
+        sync: false
