@@ -1,6 +1,6 @@
 {
   "rewrites": [
-   { "source": "/api/:path*", "destination": "https://plateforme-api-dste.onrender.com/:path*" }
+   { "source": "/api/:path*", "destination": "https://plateforme-api-dste.onrender.com/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
