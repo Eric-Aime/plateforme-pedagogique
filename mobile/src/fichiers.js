@@ -78,7 +78,19 @@ async function telechargerParMorceaux(url, entetes, fichier, destination) {
   await FileSystem.makeDirectoryAsync(dossier, { intermediates: true }).catch(() => {})
 
   const progression = await lireProgression(fichier.id)
-  const deja = progression && progression.total_morceaux === total ? progression.morceaux_faits : 0
+  let deja = progression && progression.total_morceaux === total ? progression.morceaux_faits : 0
+  // Sécurité : la trace de progression n'est crue que si les morceaux déjà reçus existent vraiment sur le téléphone
+  for (let i = 0; i < deja; i++) {
+    const morceau = await FileSystem.getInfoAsync(`${dossier}${numeroMorceau(i)}`)
+    if (!morceau.exists) {
+      deja = 0
+      break
+    }
+  }
+  if (deja === 0) {
+    await FileSystem.deleteAsync(dossier, { idempotent: true })
+    await FileSystem.makeDirectoryAsync(dossier, { intermediates: true }).catch(() => {})
+  }
   for (let i = deja; i < total; i++) {
     const debut = i * TAILLE_MORCEAU
     const fin = Math.min(debut + TAILLE_MORCEAU, taille) - 1
