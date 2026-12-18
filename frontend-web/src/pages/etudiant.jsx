@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import RemiseDevoir from './RemiseDevoir.jsx'
 import { Alerte, Badge, Carte, Progression, Segment, Titre } from '../composants.jsx'
 import { formatDate, obtenirUrlBlob, requete, telecharger, useDonnees } from '../api.js'
 import { chargerPublications, enregistrerEtat, fichierHorsLigneDisponible, ouvrirFichierHorsLigne, telechargerPourHorsLigne, useEnLigne } from '../hors-ligne/sync.js'
@@ -82,6 +83,7 @@ function Lecteur({ p, lue }) {
       <h2 className="petit-titre">{p.titre}</h2>
       <p className="discret">Publiée le {formatDate(p.date_publication)}{p.version > 1 ? ` · version ${p.version}` : ''}</p>
       {p.date_limite && <p><strong>Date limite :</strong> {formatDate(p.date_limite)}</p>}
+      {p.type === 'DEVOIR' && <RemiseDevoir publicationId={p.id} dateLimite={p.date_limite} />}
       {p.description && <p>{p.description}</p>}
       {erreur && <Alerte>{erreur}</Alerte>}
       {p.fichiers.filter((f) => /\.(jpg|png)$/i.test(f.nom)).map((f) => <ApercuImage key={f.id} publicationId={p.id} fichier={f} />)}

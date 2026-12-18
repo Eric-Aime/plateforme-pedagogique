@@ -8,7 +8,7 @@ import { couleurs as c, polices } from '../theme'
 const TOUTES = 'TOUTES'
 const ZERO = '00000000-0000-0000-0000-000000000000'
 
-// Annonce officielle pour une promotion ou pour tous les étudiants, avec une photo facultative (RG12)
+// Annonce officielle pour une promotion ou pour tous les étudiants, avec une photo facultative
 export default function Annonces() {
   const [promotions, setPromotions] = useState([])
   const [titre, setTitre] = useState('')

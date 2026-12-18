@@ -30,7 +30,7 @@ export async function telechargerImage(chemin, nomLocal, reutiliser = false) {
   return reponse.uri
 }
 
-// Le serveur n'accepte que JPG et PNG (RG11)
+// Le serveur n'accepte que JPG et PNG
 function nomAvecExtension(image, base) {
   const extension = (image.uri.split('.').pop() || '').toLowerCase()
   return `${base}.${extension === 'png' ? 'png' : 'jpg'}`

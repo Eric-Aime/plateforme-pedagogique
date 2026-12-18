@@ -6,7 +6,7 @@ import {
   lireMeta, lirePublications, marquerLue, supprimerAccuses,
 } from './base'
 
-// Accusé de lecture ou de livraison : enregistré localement, envoyé au prochain retour du réseau (RG17, RG22)
+// Accusé de lecture ou de livraison : enregistré localement, envoyé au prochain retour du réseau
 export async function enregistrerEtat(publicationId, etat) {
   if (etat === 'LU') await marquerLue(publicationId)
   else await ajouterAccuse(publicationId, etat)
@@ -25,7 +25,7 @@ async function envoyerAccuses() {
   await supprimerAccuses(accuses.map((a) => a.id))
 }
 
-// Synchronisation complète (UC11, RG20) : accusés, changements depuis le curseur, cours virtuels
+// Synchronisation complète (UC11) : accusés, changements depuis le curseur, cours virtuels
 export async function synchroniser() {
   // 1. Les accusés en attente partent d'abord. Hors connexion, la synchronisation s'arrête ici.
   await envoyerAccuses()
@@ -35,7 +35,7 @@ export async function synchroniser() {
   const reponse = await requete(`/sync/publications?depuis=${curseur}`)
   const nouvelles = await appliquerPublications(reponse.publications, reponse.curseur)
 
-  // 3. Chaque publication reçue pour la première fois produit un accusé de livraison (RG17)
+  // 3. Chaque publication reçue pour la première fois produit un accusé de livraison
   for (const id of nouvelles) await ajouterAccuse(id, 'LIVRE')
   await envoyerAccuses().catch(() => {})  // si le réseau tombe ici, les accusés restent en file
 
@@ -43,7 +43,7 @@ export async function synchroniser() {
   await enregistrerCours(await requete('/sync/cours-virtuels'))
   await ecrireMeta('derniere', new Date().toISOString())
 
-  // 5. Téléchargement automatique des nouveaux fichiers, en Wi-Fi uniquement (RG19), sans bloquer l'écran
+  // 5. Téléchargement automatique des nouveaux fichiers, en Wi-Fi uniquement, sans bloquer l'écran
   telechargerEnAttente().catch(() => {})
 }
 

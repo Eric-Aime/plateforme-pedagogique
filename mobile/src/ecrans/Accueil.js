@@ -117,7 +117,7 @@ export default function Accueil({ navigation }) {
 
 const estilos = StyleSheet.create({
   bandeau: { flexDirection: 'row', alignItems: 'flex-end', backgroundColor: c.blanc, borderBottomWidth: 1, borderBottomColor: c.bordure, paddingTop: 18, paddingHorizontal: 16, height: 230, overflow: 'hidden' },
-  titre: { fontFamily: polices.bold, fontSize: 26, lineHeight: 29, color: c.encre, marginBottom: 8 },
+  titre: { fontFamily: polices.bold, fontSize: 22, lineHeight: 26, color: c.encre, marginBottom: 8 },
   texteBandeau: { fontSize: 13, lineHeight: 19, color: c.texte, maxWidth: 200 },
   photo: { height: 200, width: 63 },
   ligneSync: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 4 },

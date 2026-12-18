@@ -160,7 +160,7 @@ const estilos = StyleSheet.create({
   avatar: { width: 104, height: 104, borderRadius: 52, borderWidth: 3, borderColor: c.blanc, backgroundColor: c.teal },
   avatarInitiales: { alignItems: 'center', justifyContent: 'center' },
   initiales: { fontFamily: polices.bold, fontSize: 34, color: c.blanc },
-  nom: { fontFamily: polices.bold, fontSize: 20, color: c.blanc, marginTop: 12 },
+  nom: { fontFamily: polices.bold, fontSize: 18, color: c.blanc, marginTop: 12 },
   sousNom: { fontSize: 13, color: '#D5DCE6', marginTop: 2 },
   carte: { backgroundColor: c.blanc, borderWidth: 1, borderColor: c.bordure, borderRadius: 14, marginTop: -32, marginHorizontal: 16, overflow: 'hidden' },
   ligne: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: c.bordure },

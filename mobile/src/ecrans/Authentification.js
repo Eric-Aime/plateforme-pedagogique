@@ -219,10 +219,10 @@ export function MotDePasseOublie({ navigation }) {
 
 const estilos = StyleSheet.create({
   bandeau: { backgroundColor: c.encre, paddingTop: 48, paddingHorizontal: 24, paddingBottom: 72 },
-  bandeauTitre: { fontFamily: polices.bold, fontSize: 26, color: c.blanc, lineHeight: 30, marginBottom: 8 },
+  bandeauTitre: { fontFamily: polices.bold, fontSize: 22, color: c.blanc, lineHeight: 26, marginBottom: 8 },
   bandeauTexte: { fontFamily: polices.regular, fontSize: 14, color: '#D5DCE6', lineHeight: 21 },
   carte: { backgroundColor: c.blanc, borderWidth: 1, borderColor: c.bordure, borderRadius: 16, marginTop: -48, marginHorizontal: 20, padding: 22, gap: 8 },
-  titreCarte: { fontFamily: polices.bold, fontSize: 22, color: c.encre, marginBottom: 4 },
+  titreCarte: { fontFamily: polices.bold, fontSize: 19, color: c.encre, marginBottom: 4 },
   afficher: { fontFamily: polices.semi, fontSize: 13, color: c.teal, paddingVertical: 4 },
   info: { marginTop: 24, marginHorizontal: 20, backgroundColor: c.tealClair, borderWidth: 1, borderColor: c.tealBordure, borderRadius: 10, padding: 12 },
   infoTexte: { fontSize: 13, color: '#1F3A36', lineHeight: 19 },

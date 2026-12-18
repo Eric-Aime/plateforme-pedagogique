@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
+import RemisesDevoirs from './RemisesDevoirs.jsx'
 import { Alerte, Badge, Carte, Champ, Compteur, Segment, Titre } from '../composants.jsx'
 import { requete, useDonnees, formatDate } from '../api.js'
 import { Link } from 'react-router-dom'
@@ -142,6 +143,7 @@ export function MesPublications() {
   return (
     <main className="page">
       <Titre titre="Mes publications" sous="Toute modification crée une nouvelle version. Un retrait ne supprime pas la donnée." />
+      <RemisesDevoirs />
       {erreur && <Alerte>{erreur}</Alerte>}
       <div className="deux-colonnes">
         <Carte className="sans-marge">

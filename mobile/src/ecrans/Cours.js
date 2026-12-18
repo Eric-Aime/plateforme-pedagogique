@@ -56,7 +56,7 @@ export default function Cours({ navigation }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.sable }}>
-      <Titre sous="Une salle n'est ouverte qu'une fois démarrée par l'enseignant (RG26)." />
+      <Titre sous="Une salle n'est ouverte qu'une fois démarrée par l'enseignant." />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }}>
         {Object.keys(codes).map((nom) => <Puce key={nom} texte={nom} actif={filtre === nom} onPress={() => setFiltre(nom)} />)}
       </ScrollView>
@@ -76,7 +76,7 @@ export default function Cours({ navigation }) {
             {!enseignant && item.statut === 'PLANIFIEE' && (
               <>
                 <Bouton titre="Rejoindre la salle" variante="secondaire" desactive />
-                <T style={estilos.discret}>Disponible au démarrage de la salle (RG26).</T>
+                <T style={estilos.discret}>Disponible au démarrage de la salle.</T>
               </>
             )}
             {enseignant && item.statut === 'PLANIFIEE' && <Bouton titre="Démarrer la salle" onPress={() => action(`/cours-virtuels/${item.id}/demarrer`)} />}
@@ -107,7 +107,7 @@ export function Salle({ route }) {
   }, [id])
 
   if (erreur) return <T style={{ padding: 16, color: c.rouge }}>{erreur}</T>
-  if (!salle) return <ActivityIndicator style={{ marginTop: 32 }} color={c.teal} size="large" />
+  if (!salle) return <ActivityIndicator color="#0F766E" style={{ marginTop: 32 }} color={c.teal} size="large" />
 
   const adresse = salle.jeton ? `${salle.url}?jwt=${salle.jeton}` : salle.url
   return (

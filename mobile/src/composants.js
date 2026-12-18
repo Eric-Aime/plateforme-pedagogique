@@ -1,9 +1,10 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { useEffect, useRef } from 'react'
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { couleurs as c, polices } from './theme'
 
 // Texte de base : police Inter et couleur du design
 export function T({ style, ...props }) {
-  return <Text style={[estilos.texte, style]} {...props} />
+  return <Text maxFontSizeMultiplier={1.15} style={[estilos.texte, style]} {...props} />
 }
 
 export function formatDate(iso) {
@@ -13,13 +14,85 @@ export function formatDate(iso) {
   return `${deux(d.getDate())}/${deux(d.getMonth() + 1)} ${deux(d.getHours())}:${deux(d.getMinutes())}`
 }
 
+// Écran de chargement animé aux couleurs de l'application : capuchon qui flotte, barre de progression, points
 export function Chargement() {
+  const flottement = useRef(new Animated.Value(0)).current
+  const remplissage = useRef(new Animated.Value(0)).current
+  const points = useRef([new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)]).current
+
+  useEffect(() => {
+    const boucleFlottement = Animated.loop(
+      Animated.sequence([
+        Animated.timing(flottement, { toValue: 1, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(flottement, { toValue: 0, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    )
+    const boucleBarre = Animated.loop(
+      Animated.sequence([
+        Animated.timing(remplissage, { toValue: 1, duration: 2200, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+        Animated.timing(remplissage, { toValue: 0, duration: 250, useNativeDriver: false }),
+      ]),
+    )
+    const boucleDots = points.map((valeur, i) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(i * 200),
+          Animated.timing(valeur, { toValue: 1, duration: 350, useNativeDriver: true }),
+          Animated.timing(valeur, { toValue: 0, duration: 350, useNativeDriver: true }),
+          Animated.delay(500 - i * 200),
+        ]),
+      ),
+    )
+    boucleFlottement.start()
+    boucleBarre.start()
+    boucleDots.forEach((b) => b.start())
+    return () => {
+      boucleFlottement.stop()
+      boucleBarre.stop()
+      boucleDots.forEach((b) => b.stop())
+    }
+  }, [])
+
+  const monte = flottement.interpolate({ inputRange: [0, 1], outputRange: [6, -10] })
+  const grossit = flottement.interpolate({ inputRange: [0, 1], outputRange: [1, 1.05] })
+  const largeur = remplissage.interpolate({ inputRange: [0, 1], outputRange: ['4%', '96%'] })
+
   return (
-    <View style={estilos.centre}>
-      <ActivityIndicator size="large" color={c.teal} />
+    <View style={estilosChargement.racine}>
+      <Animated.View style={{ transform: [{ translateY: monte }, { scale: grossit }], marginBottom: 28 }}>
+        <Image source={require('../assets/logo-teal.png')} style={estilosChargement.logo} resizeMode="contain" />
+      </Animated.View>
+      <T style={estilosChargement.titre}>Plateforme pédagogique</T>
+      <View style={estilosChargement.barre}>
+        <Animated.View style={[estilosChargement.barreRemplie, { width: largeur }]} />
+      </View>
+      <View style={estilosChargement.ligneDots}>
+        {points.map((valeur, i) => (
+          <Animated.View
+            key={i}
+            style={[
+              estilosChargement.dot,
+              {
+                opacity: valeur.interpolate({ inputRange: [0, 1], outputRange: [0.25, 1] }),
+                transform: [{ translateY: valeur.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }],
+              },
+            ]}
+          />
+        ))}
+      </View>
     </View>
   )
 }
+
+const estilosChargement = StyleSheet.create({
+  racine: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sable, padding: 32 },
+  logo: { width: 140, height: 140 },
+  titre: { fontFamily: polices.bold, fontSize: 18, color: c.encre, marginBottom: 22 },
+  barre: { width: 220, height: 10, borderRadius: 5, backgroundColor: c.tealClair, overflow: 'hidden' },
+  barreRemplie: { height: '100%', borderRadius: 5, backgroundColor: c.teal },
+  ligneDots: { flexDirection: 'row', marginTop: 18 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.teal, marginHorizontal: 4 },
+})
 
 export function Carte({ children, style }) {
   return <View style={[estilos.carte, style]}>{children}</View>
@@ -150,7 +223,7 @@ const estilos = StyleSheet.create({
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sable },
   carte: { backgroundColor: c.blanc, borderRadius: 12, borderWidth: 1, borderColor: c.bordure, padding: 14, marginBottom: 12, gap: 8 },
   titre: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8, gap: 4 },
-  titreTexte: { fontFamily: polices.bold, fontSize: 22, color: c.encre },
+  titreTexte: { fontFamily: polices.bold, fontSize: 20, color: c.encre },
   sous: { fontFamily: polices.regular, fontSize: 13, color: c.discret },
   bouton: { backgroundColor: c.teal, borderRadius: 10, minHeight: 50, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   boutonSecondaire: { backgroundColor: c.blanc, borderWidth: 1, borderColor: c.teal },

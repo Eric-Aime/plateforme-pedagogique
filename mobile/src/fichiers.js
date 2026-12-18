@@ -15,7 +15,7 @@ const DOSSIER = FileSystem.documentDirectory + 'fichiers/'
 const TAILLE_MORCEAU = 3 * 1024 * 1024
 // Au-delà, le fichier est téléchargé d'un seul bloc (vidéos) : voir DEPLOIEMENT / remarques du document
 const TAILLE_MAX_MORCEAUX = 20 * 1024 * 1024
-// Téléchargement automatique (RG19) : seulement les fichiers de taille raisonnable
+// Téléchargement automatique : seulement les fichiers de taille raisonnable
 export const TAILLE_MAX_TELECHARGEMENT_AUTO = TAILLE_MAX_MORCEAUX
 const TENTATIVES = 4
 
@@ -31,7 +31,7 @@ async function verifierWifi() {
   }
 }
 
-// Télécharge un morceau par plage d'octets (en-tête Range), avec plusieurs tentatives (RG21)
+// Télécharge un morceau par plage d'octets (en-tête Range), avec plusieurs tentatives
 async function telechargerMorceau(url, entetes, debut, fin, destination) {
   let derniereErreur = null
   for (let essai = 1; essai <= TENTATIVES; essai++) {
@@ -97,7 +97,7 @@ async function telechargerParMorceaux(url, entetes, fichier, destination) {
   if (fichier.empreinte_sha256 && empreinteCalculee.hex() !== fichier.empreinte_sha256) {
     await FileSystem.deleteAsync(dossier, { idempotent: true })
     await supprimerProgression(fichier.id)
-    throw new Error('Empreinte différente : fichier rejeté (RG21).')
+    throw new Error('Empreinte différente : fichier rejeté.')
   }
 
   // Assemblage : la concaténation des morceaux encodés en base64 donne le fichier exact

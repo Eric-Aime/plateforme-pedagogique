@@ -4,6 +4,7 @@ import { useFocusEffect } from '@react-navigation/native'
 import { Badge, Bouton, Carte, Erreur, Point, Puce, T, formatDate } from '../composants'
 import { fichierLocal, ouvrirFichier, telechargerFichier } from '../fichiers'
 import ApercuImage from '../ApercuImage'
+import RemiseDevoir from '../RemiseDevoir'
 import { CLES, lire } from '../stockage'
 import { enregistrerEtat, synchroniser } from '../sync'
 import { lirePublication, lirePublications } from '../base'
@@ -90,7 +91,7 @@ export function DetailPublication({ route }) {
       const p = await lirePublication(id)
       setPub(p)
       if (p && p.statut_reception !== 'LU') {
-        await enregistrerEtat(id, 'LU')  // accusé de lecture, même hors connexion (RG17, RG22)
+        await enregistrerEtat(id, 'LU')  // accusé de lecture, même hors connexion
         setPub({ ...p, statut_reception: 'LU' })
       }
       const etats = {}
@@ -141,13 +142,14 @@ export function DetailPublication({ route }) {
         {pub.date_limite ? <T style={estilos.gras}>Date limite : {formatDate(pub.date_limite)}</T> : null}
         {pub.description ? <T style={estilos.texte}>{pub.description}</T> : null}
       </Carte>
+      {pub.type === 'DEVOIR' ? <RemiseDevoir publicationId={pub.id} dateLimite={pub.date_limite} /> : null}
       <Erreur texte={erreur} />
       {message ? <T style={{ color: c.okTexte, marginBottom: 8 }}>{message}</T> : null}
       {pub.fichiers.map((f) => (
         <Carte key={f.id}>
           {/\.(jpg|png)$/i.test(f.nom) ? <ApercuImage publicationId={pub.id} fichier={f} /> : null}
           <T style={estilos.gras}>{f.nom}</T>
-          <T style={estilos.discret}>{(f.taille_octets / 1048576).toFixed(1)} Mo · empreinte vérifiée (RG21)</T>
+          <T style={estilos.discret}>{(f.taille_octets / 1048576).toFixed(1)} Mo · empreinte vérifiée</T>
           {locaux[f.id] ? (
             <>
               <Badge texte="Hors ligne · vérifié" ton="ok" />
@@ -158,7 +160,7 @@ export function DetailPublication({ route }) {
           )}
         </Carte>
       ))}
-      <T style={estilos.discret}>{pub.statut_reception === 'LU' ? "Lu. L'accusé de lecture est envoyé dès le retour du réseau (RG17)." : 'Non lu.'}</T>
+      <T style={estilos.discret}>{pub.statut_reception === 'LU' ? "Lu. L'accusé de lecture est envoyé dès le retour du réseau." : 'Non lu.'}</T>
     </ScrollView>
   )
 }
@@ -166,7 +168,7 @@ export function DetailPublication({ route }) {
 const estilos = StyleSheet.create({
   ligne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   titre: { fontFamily: 'Inter_600SemiBold', fontSize: 15, color: c.encre, marginBottom: 2 },
-  titreGrand: { fontFamily: 'Inter_700Bold', fontSize: 22, color: c.encre },
+  titreGrand: { fontFamily: 'Inter_700Bold', fontSize: 19, color: c.encre },
   texte: { fontSize: 15, color: c.texte, lineHeight: 22 },
   gras: { fontFamily: 'Inter_600SemiBold', fontSize: 14, color: c.encre },
   discret: { fontSize: 13, color: c.discret, marginTop: 2 },

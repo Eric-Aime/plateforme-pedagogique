@@ -111,6 +111,7 @@ const TAILLE = 25
 
 export function Comptes() {
   const [role, setRole] = useState('ETUDIANT')
+  const [mode, setMode] = useState('une')
   const [filtres, setFiltres] = useState({ q: '', niveau: '', parcours_id: '', statut: '' })
   const [page, setPage] = useState(1)
   const [erreur, setErreur] = useState('')
@@ -274,20 +275,29 @@ export function Comptes() {
       )}
 
       <Carte>
-        <h2 className="petit-titre">Créer un compte d'enseignant ou de personnel</h2>
-        <p className="discret">Les étudiants n'ont pas besoin d'être créés : ils s'inscrivent et choisissent leur promotion.</p>
-        <form className="formulaire-ligne" onSubmit={creer}>
-          <input placeholder="Email" type="email" value={nouveau.email} onChange={(e) => setNouveau({ ...nouveau, email: e.target.value })} required />
-          <input placeholder="Nom" value={nouveau.nom} onChange={(e) => setNouveau({ ...nouveau, nom: e.target.value })} required />
-          <input placeholder="Prénom" value={nouveau.prenom} onChange={(e) => setNouveau({ ...nouveau, prenom: e.target.value })} required />
-          <input placeholder="Matricule (facultatif)" value={nouveau.matricule} onChange={(e) => setNouveau({ ...nouveau, matricule: e.target.value })} />
-          <select value={nouveau.role} onChange={(e) => setNouveau({ ...nouveau, role: e.target.value })}>
-            {Object.entries(libellesRole).filter(([valeur]) => valeur !== 'ETUDIANT').map(([valeur, libelle]) => <option key={valeur} value={valeur}>{libelle}</option>)}
-          </select>
-          <button className="bouton-principal" type="submit">Créer</button>
-        </form>
+        <h2 className="petit-titre">Ajouter des comptes</h2>
+        <div className="formulaire-ligne">
+          <button type="button" className={mode === 'une' ? 'bouton-principal' : 'bouton-secondaire'} onClick={() => setMode('une')}>Une personne</button>
+          <button type="button" className={mode === 'plusieurs' ? 'bouton-principal' : 'bouton-secondaire'} onClick={() => setMode('plusieurs')}>Plusieurs (fichier CSV)</button>
+        </div>
+        {mode === 'une' ? (
+          <>
+            <p className="discret">Les étudiants n'ont pas besoin d'être créés : ils s'inscrivent et choisissent leur promotion.</p>
+            <form className="formulaire-ligne" onSubmit={creer}>
+              <input placeholder="Email" type="email" value={nouveau.email} onChange={(e) => setNouveau({ ...nouveau, email: e.target.value })} required />
+              <input placeholder="Nom" value={nouveau.nom} onChange={(e) => setNouveau({ ...nouveau, nom: e.target.value })} required />
+              <input placeholder="Prénom" value={nouveau.prenom} onChange={(e) => setNouveau({ ...nouveau, prenom: e.target.value })} required />
+              <input placeholder="Matricule (facultatif)" value={nouveau.matricule} onChange={(e) => setNouveau({ ...nouveau, matricule: e.target.value })} />
+              <select value={nouveau.role} onChange={(e) => setNouveau({ ...nouveau, role: e.target.value })}>
+                {Object.entries(libellesRole).filter(([valeur]) => valeur !== 'ETUDIANT').map(([valeur, libelle]) => <option key={valeur} value={valeur}>{libelle}</option>)}
+              </select>
+              <button className="bouton-principal" type="submit">Créer</button>
+            </form>
+          </>
+        ) : (
+          <ImporterComptes sansCarte />
+        )}
       </Carte>
-      <ImporterComptes />
     </main>
   )
 }

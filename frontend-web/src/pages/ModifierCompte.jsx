@@ -45,7 +45,7 @@ export default function ModifierCompte({ compte, onFin }) {
         <Champ id="mc-email" label="Adresse électronique">
           <input id="mc-email" type="email" value={forme.email} onChange={modifier('email')} required />
         </Champ>
-        <Champ id="mc-matricule" label="Numéro d'inscription ou matricule">
+        <Champ id="mc-matricule" label={compte.role === 'ETUDIANT' ? "Numéro d'inscription" : 'Matricule'}>
           <input id="mc-matricule" value={forme.matricule} onChange={modifier('matricule')} minLength={3} maxLength={20} />
         </Champ>
         <div className="formulaire-ligne">

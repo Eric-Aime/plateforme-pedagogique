@@ -51,7 +51,7 @@ function base() {
   return basePromise
 }
 
-// Le statut de réception ne régresse jamais (RG16) : on garde le plus avancé
+// Le statut de réception ne régresse jamais : on garde le plus avancé
 const RANG = { ENVOYE: 1, LIVRE: 2, LU: 3 }
 function plusAvance(local, serveur) {
   if (!local) return serveur ?? null
@@ -84,7 +84,7 @@ export async function lirePublication(id) {
   return ligne ? { ...JSON.parse(ligne.contenu), statut_reception: ligne.statut_reception } : null
 }
 
-// Applique un lot de changements et avance le curseur dans la même transaction (RG20).
+// Applique un lot de changements et avance le curseur dans la même transaction.
 // Renvoie les identifiants des publications reçues pour la première fois (pour l'accusé LIVRE).
 export async function appliquerPublications(liste, curseurNouveau) {
   const db = await base()
@@ -180,7 +180,7 @@ export async function viderBase() {
   })
 }
 
-// ---- Progression d'un téléchargement par morceaux : elle survit à la fermeture de l'application (RG21) ----
+// ---- Progression d'un téléchargement par morceaux : elle survit à la fermeture de l'application ----
 export async function lireProgression(fichierId) {
   const db = await base()
   return db.getFirstAsync('SELECT morceaux_faits, total_morceaux, taille, empreinte FROM telechargements WHERE fichier_id = ?', [fichierId])

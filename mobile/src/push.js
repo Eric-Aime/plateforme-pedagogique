@@ -7,7 +7,7 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 })
 
-// Demande l'autorisation, récupère le jeton FCM du téléphone et l'envoie au serveur (RG23).
+// Demande l'autorisation, récupère le jeton FCM du téléphone et l'envoie au serveur.
 // En cas d'échec (autorisation refusée, Expo Go, hors connexion) l'application reste utilisable.
 export async function enregistrerJetonPush() {
   try {

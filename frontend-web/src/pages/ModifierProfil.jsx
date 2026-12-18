@@ -2,9 +2,13 @@ import { useState } from 'react'
 import { Alerte, Carte, Champ } from '../composants.jsx'
 import { requete, useDonnees } from '../api.js'
 
-// Corrections faites par la personne elle-même : nom, prénom, numéro d'inscription, adresse électronique (avec code)
+// Corrections faites par la personne elle-même : nom, prénom, numéro (étudiant) ou matricule, promotion (étudiant), adresse électronique (avec code)
 export default function ModifierProfil() {
   const moi = useDonnees(() => requete('/auth/moi'))
+  const promotions = useDonnees(() => requete('/auth/promotions'))
+  const estEtudiant = moi.donnees?.role === 'ETUDIANT'
+  const promotionActuelle = moi.donnees?.promotion
+  const libelleNumero = estEtudiant ? "Numéro d'inscription" : 'Matricule'
   const [ouvert, setOuvert] = useState(false)
   const [forme, setForme] = useState(null)
   const [nouveau, setNouveau] = useState('')
@@ -17,6 +21,7 @@ export default function ModifierProfil() {
     nom: moi.donnees?.nom ?? '',
     prenom: moi.donnees?.prenom ?? '',
     matricule: moi.donnees?.matricule ?? '',
+    promotion_id: promotionActuelle?.id ?? '',
   }
   const modifier = (cle) => (e) => setForme({ ...valeurs, [cle]: e.target.value })
 
@@ -27,7 +32,12 @@ export default function ModifierProfil() {
     try {
       await requete('/auth/moi', {
         method: 'PATCH',
-        body: JSON.stringify({ nom: valeurs.nom, prenom: valeurs.prenom, matricule: valeurs.matricule || null }),
+        body: JSON.stringify({
+          nom: valeurs.nom,
+          prenom: valeurs.prenom,
+          matricule: valeurs.matricule || null,
+          promotion_id: estEtudiant && valeurs.promotion_id ? valeurs.promotion_id : undefined,
+        }),
       })
       setSucces('Informations enregistrées. Actualisez la page pour voir le nouveau nom dans le bandeau.')
       setForme(null)
@@ -67,7 +77,12 @@ export default function ModifierProfil() {
   return (
     <Carte>
       <h2 className="petit-titre">Mes informations</h2>
-      <p className="discret">{moi.donnees?.prenom} {moi.donnees?.nom}{moi.donnees?.matricule ? ` · numéro ${moi.donnees.matricule}` : ''}</p>
+      <p className="discret">{moi.donnees?.prenom} {moi.donnees?.nom}{moi.donnees?.matricule ? ` · ${estEtudiant ? 'numéro' : 'matricule'} ${moi.donnees.matricule}` : ''}</p>
+      {estEtudiant && (
+        <p className="discret">
+          Promotion : {promotionActuelle ? `${promotionActuelle.parcours} · ${promotionActuelle.niveau} · ${promotionActuelle.annee_academique}` : 'aucune pour cette année'}
+        </p>
+      )}
       <p className="discret">Adresse électronique : {moi.donnees?.email}</p>
       {succes && <Alerte ton="succes">{succes}</Alerte>}
       {!ouvert ? (
@@ -84,9 +99,17 @@ export default function ModifierProfil() {
             <Champ id="pm-prenom" label="Prénom">
               <input id="pm-prenom" value={valeurs.prenom} onChange={modifier('prenom')} required />
             </Champ>
-            <Champ id="pm-numero" label="Numéro d'inscription">
+            <Champ id="pm-numero" label={libelleNumero}>
               <input id="pm-numero" value={valeurs.matricule} onChange={modifier('matricule')} minLength={3} maxLength={20} />
             </Champ>
+            {estEtudiant && (
+              <Champ id="pm-promotion" label="Promotion (année courante)">
+                <select id="pm-promotion" value={valeurs.promotion_id} onChange={modifier('promotion_id')}>
+                  <option value="">Choisir une promotion</option>
+                  {(promotions.donnees ?? []).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                </select>
+              </Champ>
+            )}
             <button className="bouton-principal" type="submit">Enregistrer</button>
           </form>
           <h3 className="petit-titre">Changer d'adresse électronique</h3>

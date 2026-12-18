@@ -33,7 +33,7 @@ export function jetonRafraichissementMemorise() {
   return SecureStore.getItemAsync(CLE)
 }
 
-// Le jeton de rafraîchissement ne sert qu'une fois (RG03) : les appels simultanés attendent le même renouvellement
+// Le jeton de rafraîchissement ne sert qu'une fois : les appels simultanés attendent le même renouvellement
 async function renouveler() {
   if (!renouvellement) {
     renouvellement = (async () => {
