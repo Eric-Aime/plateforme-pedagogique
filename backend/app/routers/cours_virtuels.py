@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -142,6 +142,10 @@ def demarrer(cours_id: uuid.UUID, utilisateur: Utilisateur = Depends(exiger_role
     cours = _cours_du_proprietaire(db, cours_id, utilisateur)
     if cours.statut != "PLANIFIEE":
         raise HTTPException(409, "Seul un cours planifié peut être démarré.")
+    ouverture = _aware(cours.debut_prevu) - timedelta(minutes=5)
+    if maintenant() < ouverture:
+        heure_locale = ouverture.astimezone(timezone(timedelta(hours=3)))  # Madagascar, UTC+3
+        raise HTTPException(409, f"La salle s'ouvre 5 minutes avant le début prévu : à partir de {heure_locale:%H:%M} (heure de Madagascar).")
     cours.statut = "EN_COURS"
     cours.debut_reel = maintenant()
     db.commit()

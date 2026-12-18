@@ -13,6 +13,8 @@ from pydantic import BaseModel
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
+from app import stockage
+from app.modeles import Remise, Utilisateur, maintenant
 from app.config import parametres
 from app import notifications
 from app.database import get_db
@@ -329,6 +331,7 @@ def ajouter_fichier(
         chemin.unlink(missing_ok=True)
         raise HTTPException(413, f"Fichier trop volumineux : {limite_mo} Mo maximum (RG11).")
 
+    stockage.copier_en_base(db, chemin)
     piece = FichierPublication(
         publication_id=pub.id, nom=nom, taille_octets=taille,
         empreinte_sha256=empreinte.hexdigest(), chemin=str(chemin),
@@ -394,6 +397,7 @@ def telecharger(publication_id: uuid.UUID, fichier_id: uuid.UUID, requete: Reque
     if piece is None or piece.publication_id != pub.id:
         raise HTTPException(404, "Fichier introuvable.")
     # L'empreinte est renvoyée pour que le client la vérifie (RG21)
+    stockage.restaurer(db, piece.chemin)
     return _reponse_fichier(requete, piece.chemin, piece.nom, piece.empreinte_sha256)
 
 
@@ -417,3 +421,92 @@ def changer_etat(publication_id: uuid.UUID, donnees: EtatIn, utilisateur=Depends
         reception.date_lecture = reception.date_lecture or instant
     db.commit()
     return {"statut": reception.statut}
+
+
+# ---------- Remise des devoirs ----------
+
+def _vue_remise(remise: Remise) -> dict:
+    return {
+        "id": str(remise.id), "nom": remise.nom, "taille_octets": remise.taille_octets,
+        "empreinte_sha256": remise.empreinte_sha256, "date_depot": remise.date_depot.isoformat(),
+    }
+
+
+def _remise_de(db: Session, publication_id: uuid.UUID, utilisateur_id: uuid.UUID):
+    return db.scalar(select(Remise).where(
+        Remise.publication_id == publication_id, Remise.utilisateur_id == utilisateur_id
+    ))
+
+
+def _peut_voir_les_remises(pub: Publication, utilisateur) -> bool:
+    return pub.auteur_id == utilisateur.id or utilisateur.role in ("SCOLARITE", "ADMIN")
+
+
+@routeur.post("/{publication_id}/remise", status_code=201)
+async def rendre_devoir(publication_id: uuid.UUID, fichier: UploadFile = File(...),
+                        utilisateur=Depends(exiger_roles("ETUDIANT")), db: Session = Depends(get_db)):
+    """L'étudiant rend son devoir avant la date limite. Un nouveau dépôt remplace le précédent."""
+    pub = db.get(Publication, publication_id)
+    if pub is None or not _visible(pub, utilisateur, _cibles(db, utilisateur)):
+        raise HTTPException(404, "Publication introuvable.")
+    if pub.type != "DEVOIR":
+        raise HTTPException(409, "Seul un devoir peut être rendu.")
+    if pub.date_limite is not None and maintenant() > pub.date_limite:
+        raise HTTPException(409, "La date limite de remise est dépassée.")
+    nom = Path(fichier.filename or "devoir").name
+    extension = Path(nom).suffix.lstrip(".").lower()
+    if extension not in extensions_autorisees(db):
+        raise HTTPException(415, "Type de fichier non autorisé.")
+    contenu = await fichier.read()
+    limite_mo = lire_entier(db, "taille_max_document_mo")
+    if len(contenu) > limite_mo * 1024 * 1024:
+        raise HTTPException(413, f"Fichier trop volumineux : {limite_mo} Mo maximum.")
+    dossier = Path(parametres.dossier_fichiers) / "remises" / str(pub.id)
+    dossier.mkdir(parents=True, exist_ok=True)
+    for ancien in dossier.glob(f"{utilisateur.id}.*"):
+        ancien.unlink(missing_ok=True)
+    chemin = dossier / f"{utilisateur.id}.{extension}"
+    stockage.enregistrer(db, chemin, contenu)
+    remise = _remise_de(db, pub.id, utilisateur.id)
+    if remise is None:
+        remise = Remise(publication_id=pub.id, utilisateur_id=utilisateur.id)
+        db.add(remise)
+    remise.nom = nom
+    remise.taille_octets = len(contenu)
+    remise.empreinte_sha256 = hashlib.sha256(contenu).hexdigest()
+    remise.chemin = str(chemin)
+    remise.date_depot = maintenant()
+    db.commit()
+    return _vue_remise(remise)
+
+
+@routeur.get("/{publication_id}/remise/mienne")
+def ma_remise(publication_id: uuid.UUID, utilisateur=Depends(exiger_roles("ETUDIANT")), db: Session = Depends(get_db)):
+    remise = _remise_de(db, publication_id, utilisateur.id)
+    return _vue_remise(remise) if remise else None
+
+
+@routeur.get("/{publication_id}/remises")
+def remises_du_devoir(publication_id: uuid.UUID, utilisateur=Depends(utilisateur_courant), db: Session = Depends(get_db)):
+    pub = db.get(Publication, publication_id)
+    if pub is None or not _peut_voir_les_remises(pub, utilisateur):
+        raise HTTPException(403, "Vous ne pouvez pas consulter ces remises.")
+    lignes = db.execute(
+        select(Remise, Utilisateur).join(Utilisateur, Utilisateur.id == Remise.utilisateur_id)
+        .where(Remise.publication_id == pub.id).order_by(Remise.date_depot)
+    ).all()
+    return [{**_vue_remise(remise), "etudiant": f"{u.prenom} {u.nom}", "numero": u.matricule} for remise, u in lignes]
+
+
+@routeur.get("/{publication_id}/remises/{remise_id}/fichier")
+def telecharger_remise(publication_id: uuid.UUID, remise_id: uuid.UUID, requete: Request,
+                       utilisateur=Depends(utilisateur_courant), db: Session = Depends(get_db)):
+    remise = db.get(Remise, remise_id)
+    pub = db.get(Publication, publication_id)
+    if remise is None or pub is None or remise.publication_id != pub.id:
+        raise HTTPException(404, "Remise introuvable.")
+    if remise.utilisateur_id != utilisateur.id and not _peut_voir_les_remises(pub, utilisateur):
+        raise HTTPException(403, "Accès refusé.")
+    stockage.restaurer(db, remise.chemin)
+    return _reponse_fichier(requete, remise.chemin, remise.nom, remise.empreinte_sha256)
+

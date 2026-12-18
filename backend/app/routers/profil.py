@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
+from app import stockage
 from app.config import parametres
 from app.database import get_db
 from app.dependances import utilisateur_courant
@@ -36,7 +37,7 @@ def televerser_photo(fichier: UploadFile = File(...), utilisateur=Depends(utilis
     for ancienne in DOSSIER.glob(f"{utilisateur.id}.*"):
         ancienne.unlink(missing_ok=True)
     chemin = DOSSIER / f"{utilisateur.id}.{extension}"
-    chemin.write_bytes(contenu)
+    stockage.enregistrer(db, chemin, contenu)
 
     photo = db.get(PhotoProfil, utilisateur.id)
     if photo is None:
@@ -54,6 +55,7 @@ def lire_photo(utilisateur_id: uuid.UUID, utilisateur=Depends(utilisateur_couran
     photo = db.get(PhotoProfil, utilisateur_id)
     if photo is None or not Path(photo.chemin).exists():
         raise HTTPException(404, "Aucune photo.")
+    stockage.restaurer(db, photo.chemin)
     return FileResponse(photo.chemin, media_type=photo.type_mime)
 
 

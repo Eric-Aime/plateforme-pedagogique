@@ -12,6 +12,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app import courriels, securite, visio
+from app import stockage
 from app.config import parametres
 from app.database import get_db
 from app.dependances import utilisateur_courant
@@ -399,6 +400,7 @@ def moi(utilisateur: Utilisateur = Depends(utilisateur_courant), db: Session = D
         "matricule": utilisateur.matricule,
         "promotion": None if promotion is None else {
             "id": str(promotion.id), "niveau": promotion.niveau, "annee_academique": promotion.annee_academique,
+            "parcours": db.get(Parcours, promotion.parcours_id).nom,
         },
         "matieres": [],
         "cibles": {"promotions": []},
@@ -442,6 +444,7 @@ def avatar_public(utilisateur_id: uuid.UUID, exp: int, sig: str, db: Session = D
     photo = db.get(PhotoProfil, utilisateur_id)
     if photo is None or not Path(photo.chemin).exists():
         raise HTTPException(404, "Photo introuvable.")
+    stockage.restaurer(db, photo.chemin)
     return FileResponse(photo.chemin, media_type=photo.type_mime)
 
 
@@ -449,6 +452,7 @@ class ProfilIn(BaseModel):
     nom: str | None = Field(default=None, min_length=1, max_length=100)
     prenom: str | None = Field(default=None, min_length=1, max_length=100)
     matricule: str | None = Field(default=None, min_length=3, max_length=20)
+    promotion_id: uuid.UUID | None = None  # étudiant uniquement : promotion de l'année courante
 
 
 @routeur.patch("/moi")
@@ -464,6 +468,17 @@ def modifier_profil(donnees: ProfilIn, utilisateur: Utilisateur = Depends(utilis
         utilisateur.nom = donnees.nom.strip()
     if donnees.prenom:
         utilisateur.prenom = donnees.prenom.strip()
+    if donnees.promotion_id is not None and utilisateur.role == "ETUDIANT":
+        if db.get(Promotion, donnees.promotion_id) is None:
+            raise HTTPException(422, "Promotion inconnue.")
+        annee = _annee_courante()
+        inscription = db.scalar(select(Inscription).where(
+            Inscription.utilisateur_id == utilisateur.id, Inscription.annee_academique == annee
+        ))
+        if inscription is None:
+            db.add(Inscription(utilisateur_id=utilisateur.id, promotion_id=donnees.promotion_id, annee_academique=annee))
+        else:
+            inscription.promotion_id = donnees.promotion_id
     db.commit()
     return {"message": "Profil mis à jour."}
 

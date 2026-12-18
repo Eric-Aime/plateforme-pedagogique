@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    BigInteger, Boolean, DateTime, ForeignKey, Integer, Sequence, SmallInteger, String, Text, UniqueConstraint, Uuid,
+    BigInteger, Boolean, DateTime, ForeignKey, Integer, LargeBinary, Sequence, SmallInteger, String, Text, UniqueConstraint, Uuid,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -239,4 +239,29 @@ class NotificationEnvoi(Base):
     prochaine_tentative: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=maintenant, index=True)
     cree_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=maintenant)
     erreur: Mapped[str | None] = mapped_column(String(300))
+
+
+class StockageFichier(Base):
+    """Copie durable des fichiers téléversés : le disque du serveur gratuit est effacé à chaque redémarrage."""
+
+    __tablename__ = "stockage_fichiers"
+
+    cle: Mapped[str] = mapped_column(String(500), primary_key=True)  # chemin du fichier sur le disque
+    contenu: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class Remise(Base):
+    """Devoir rendu par un étudiant : une seule remise active par devoir et par étudiant."""
+
+    __tablename__ = "remises"
+    __table_args__ = (UniqueConstraint("publication_id", "utilisateur_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    publication_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("publications.id"), index=True)
+    utilisateur_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("utilisateurs.id"), index=True)
+    nom: Mapped[str] = mapped_column(String(255))
+    taille_octets: Mapped[int] = mapped_column(BigInteger)
+    empreinte_sha256: Mapped[str] = mapped_column(String(64))
+    chemin: Mapped[str] = mapped_column(String(500))
+    date_depot: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=maintenant)
 
