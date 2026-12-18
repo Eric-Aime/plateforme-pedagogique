@@ -1,0 +1,28 @@
+# Dépendances et environnements
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Fichiers générés
+dist/
+build/
+.expo/
+
+# Secrets : ne jamais publier
+.env
+*.env
+firebase-service*.json
+google-services.json
+*firebase*.json
+
+# Données locales
+backend/stockage/
+*.db
+*.sqlite
+*.zip
+
+# Éditeurs
+.vscode/
+.idea/
