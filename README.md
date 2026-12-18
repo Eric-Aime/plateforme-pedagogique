@@ -1,11 +1,21 @@
+# Frontend web (React)
 
-## Tests automatisés
-Les tests utilisent une base PostgreSQL dédiée, distincte de la production. Créez-la (par exemple `plateforme_test`), puis :
+Application web de la plateforme de diffusion pédagogique, branchée sur le backend FastAPI.
 
-    pip install -r requirements-dev.txt
-    set DATABASE_URL_TEST=postgresql+psycopg2://plateforme:motdepasse@localhost:5432/plateforme_test
-    pytest
+## Lancer le projet (Windows, PowerShell)
+1. Démarrez d'abord le backend sur http://localhost:8000 (voir le README du backend).
+2. Dans ce dossier : `npm install`, puis `npm run dev`.
+3. Ouvrez http://localhost:5173.
 
-Les tests couvrent la connexion (RG04), la rotation des jetons (RG03), l'inscription et la réinitialisation par code,
-la visibilité par groupe (RG28), la règle des devoirs (RG10), l'affectation (RG08), le versionnage (RG14),
-l'accès aux salles (RG26), les présences (RG27), le délégué unique (RG07) et la synchronisation.
+Toutes les requêtes passent par `/api`, relayé vers le backend par Vite. Aucune configuration CORS n'est nécessaire.
+
+## Parcours
+- **Inscription** : adresse de l'établissement, puis code à 6 chiffres reçu par courriel.
+- **Mot de passe oublié** : code à 6 chiffres, puis nouveau mot de passe.
+- Les rôles (étudiant, enseignant, scolarité, administrateur) voient chacun leur menu.
+
+## Points à vérifier au premier test
+- Les courriels sont écrits dans `stockage/courriels-dev` du backend tant que le SMTP n'est pas configuré.
+- La priorité et la date d'expiration des annonces ne sont pas encore enregistrées par le backend.
+- Le nom de l'auteur d'une publication n'est pas encore renvoyé : les fiches enseignants n'affichent que les publications.
+- La photo de profil n'est pas encore stockée : les initiales s'affichent.
